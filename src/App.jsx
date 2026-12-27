@@ -20,6 +20,7 @@ import {
   GSOC_ORGS,
   ALL_TECH_STACKS,
   ALL_YEARS,
+  ALL_STREAKS,
   ALL_ACTIVITIES,
   ALL_CATEGORIES,
 } from './data/gsocOrgs'
@@ -189,7 +190,7 @@ export default function App() {
   const [selectedYear, setSelectedYear] = useState('All')
   const [selectedActivity, setSelectedActivity] = useState('All')
   const [selectedCategory, setSelectedCategory] = useState('All')
-  const [repeatedOnly, setRepeatedOnly] = useState(false)
+  const [minStreak, setMinStreak] = useState(0)
   const [sortBy, setSortBy] = useState('streak')
   const [activeOrg, setActiveOrg] = useState(null)
 
@@ -197,7 +198,7 @@ export default function App() {
 
   const filteredOrgs = useMemo(() => {
     return GSOC_ORGS.filter((org) => {
-      if (repeatedOnly && org.years.length < 3) return false
+      if (minStreak > 0 && org.years.length < minStreak) return false
       if (selectedYear !== 'All' && !org.years.includes(Number(selectedYear))) {
         return false
       }
@@ -233,7 +234,7 @@ export default function App() {
       }
       return a.name.localeCompare(b.name)
     })
-  }, [search, selectedTech, selectedYear, selectedActivity, selectedCategory, repeatedOnly, sortBy])
+  }, [search, selectedTech, selectedYear, selectedActivity, selectedCategory, minStreak, sortBy])
 
   const openIssueFeed = useMemo(() => {
     return filteredOrgs
@@ -616,16 +617,22 @@ export default function App() {
                   <option value="name">Sort: A–Z</option>
                 </select>
 
-                <button
-                  onClick={() => setRepeatedOnly((v) => !v)}
-                  className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer shrink-0 ${
-                    repeatedOnly
-                      ? 'bg-amber-50 border-amber-300 text-amber-900 shadow-xs'
-                      : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                <select
+                  aria-label="Filter by GSoC streak"
+                  value={minStreak}
+                  onChange={(e) => setMinStreak(Number(e.target.value))}
+                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer ${
+                    minStreak > 0
+                      ? 'bg-amber-50 border-amber-300 text-amber-900'
+                      : 'bg-white border-slate-200 text-slate-700'
                   }`}
                 >
-                  3+ Yrs Only
-                </button>
+                  {ALL_STREAKS.map((st) => (
+                    <option key={st.value} value={st.value}>
+                      {st.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -662,7 +669,7 @@ export default function App() {
             selectedActivity !== 'All' ||
             selectedCategory !== 'All' ||
             search ||
-            repeatedOnly) && (
+            minStreak > 0) && (
             <button
               onClick={() => {
                 setSearch('')
@@ -670,7 +677,7 @@ export default function App() {
                 setSelectedYear('All')
                 setSelectedActivity('All')
                 setSelectedCategory('All')
-                setRepeatedOnly(false)
+                setMinStreak(0)
               }}
               className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
             >
@@ -692,7 +699,7 @@ export default function App() {
                 setSelectedYear('All')
                 setSelectedActivity('All')
                 setSelectedCategory('All')
-                setRepeatedOnly(false)
+                setMinStreak(0)
               }}
               className="mt-3 text-xs font-semibold px-4 py-2 rounded-full bg-slate-900 text-white cursor-pointer"
             >
