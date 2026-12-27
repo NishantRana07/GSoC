@@ -202,6 +202,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [minStreak, setMinStreak] = useState(0)
   const [sortBy, setSortBy] = useState('streak')
+  const [showAllStacks, setShowAllStacks] = useState(false)
   const [activeOrg, setActiveOrg] = useState(null)
   const [liveMergedCounts, setLiveMergedCounts] = useState({})
   const [syncingTrending, setSyncingTrending] = useState(false)
@@ -714,16 +715,21 @@ export default function App() {
               </div>
             </div>
 
-            {/* Clean Single-Row Scrollable Tech Stack Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 shrink-0 mr-1">
+            {/* Compact Tech Stack Pills (top stacks + expandable toggle) */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 mr-1">
                 <Code2 className="w-3.5 h-3.5" /> Stack:
               </span>
-              {ALL_TECH_STACKS.map((tech) => (
+              {(showAllStacks
+                ? ALL_TECH_STACKS
+                : ALL_TECH_STACKS.filter(
+                    (t, idx) => idx < 9 || t === selectedTech
+                  )
+              ).map((tech) => (
                 <button
                   key={tech}
                   onClick={() => setSelectedTech(tech)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer shrink-0 active:scale-95 ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer active:scale-95 ${
                     selectedTech === tech
                       ? 'bg-[#1a1f24] text-white shadow-xs'
                       : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900'
@@ -732,6 +738,17 @@ export default function App() {
                   {tech}
                 </button>
               ))}
+              {ALL_TECH_STACKS.length > 9 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllStacks((v) => !v)}
+                  className="px-3 py-1 rounded-full text-xs font-semibold text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/70 transition cursor-pointer"
+                >
+                  {showAllStacks
+                    ? 'Show less'
+                    : `+${ALL_TECH_STACKS.length - 9} more`}
+                </button>
+              )}
             </div>
           </div>
         </Reveal>
