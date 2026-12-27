@@ -81,7 +81,7 @@ const ARC_CARDS = [
     label: 'Python',
     short: 'Py',
     bg: 'bg-sky-50 text-sky-600',
-    pos: 'left-[7%] sm:left-[15%] top-[92px] sm:top-[110px]',
+    pos: 'left-[6%] sm:left-[15%] top-[76px] sm:top-[110px]',
     rot: '-12deg',
     delay: '0s',
   },
@@ -89,7 +89,7 @@ const ARC_CARDS = [
     label: 'TypeScript',
     short: 'TS',
     bg: 'bg-blue-50 text-blue-600',
-    pos: 'left-[22%] sm:left-[28%] top-[28px] sm:top-[38px]',
+    pos: 'left-[22%] sm:left-[28%] top-[22px] sm:top-[38px]',
     rot: '-6deg',
     delay: '0.6s',
   },
@@ -97,7 +97,7 @@ const ARC_CARDS = [
     label: 'React',
     short: '⚛',
     bg: 'bg-indigo-50 text-indigo-600',
-    pos: 'left-1/2 -translate-x-1/2 -top-[6px] sm:top-[6px]',
+    pos: 'left-1/2 -translate-x-1/2 -top-[8px] sm:top-[6px]',
     rot: '0deg',
     delay: '1.1s',
   },
@@ -105,7 +105,7 @@ const ARC_CARDS = [
     label: 'Rust',
     short: 'Rs',
     bg: 'bg-orange-50 text-orange-600',
-    pos: 'right-[22%] sm:right-[28%] top-[28px] sm:top-[38px]',
+    pos: 'right-[22%] sm:right-[28%] top-[22px] sm:top-[38px]',
     rot: '6deg',
     delay: '0.4s',
   },
@@ -113,7 +113,7 @@ const ARC_CARDS = [
     label: 'Go',
     short: 'Go',
     bg: 'bg-cyan-50 text-cyan-700',
-    pos: 'right-[7%] sm:right-[15%] top-[92px] sm:top-[110px]',
+    pos: 'right-[6%] sm:right-[15%] top-[76px] sm:top-[110px]',
     rot: '12deg',
     delay: '0.9s',
   },
@@ -310,7 +310,7 @@ export default function App() {
 
         {/* Central Periwinkle Dome Halo + Floating Arc Cards */}
         <div className="relative max-w-5xl mx-auto px-5">
-          <div className="hero-halo relative mx-auto max-w-3xl pt-24 sm:pt-28 pb-10 text-center rounded-t-full">
+          <div className="hero-halo relative mx-auto max-w-3xl pt-36 sm:pt-28 pb-10 text-center rounded-t-full">
             {/* 5 Tilted Tech Cards along the arc */}
             {ARC_CARDS.map((card) => (
               <button
