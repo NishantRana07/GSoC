@@ -28,6 +28,8 @@ const CONFETTI_PIECES = [
 ]
 
 export default function GiveawayPage({ onNavigateHome }) {
+  const [giftOpened, setGiftOpened] = useState(false)
+  const [bursting, setBursting] = useState(false)
   const [receiptPrinted, setReceiptPrinted] = useState(false)
   const [ticketId, setTicketId] = useState('')
 
@@ -35,6 +37,15 @@ export default function GiveawayPage({ onNavigateHome }) {
   const [tilt, setTilt] = useState({ rx: 4, ry: -7 })
   const [isDragging, setIsDragging] = useState(false)
   const dragStart = useRef({ x: 0, y: 0, rx: 4, ry: -7 })
+
+  const handleUnwrapGift = () => {
+    if (bursting || giftOpened) return
+    setBursting(true)
+    setTimeout(() => {
+      setGiftOpened(true)
+      setBursting(false)
+    }, 550)
+  }
 
   const handleClaimAndPrint = () => {
     const code = `EC-XYZ-${Math.floor(1000 + Math.random() * 9000)}`
@@ -205,12 +216,71 @@ export default function GiveawayPage({ onNavigateHome }) {
           </div>
         </div>
 
-        {/* 3D Prize-Drop ATM Stage */}
-        <div
-          className="relative mx-auto max-w-2xl py-4 cursor-grab active:cursor-grabbing"
-          style={{ perspective: '1400px' }}
-          onPointerDown={handlePointerDown}
-        >
+        {/* Step 0: Interactive 3D Mystery Gift Box -> Burst Reveal */}
+        {!giftOpened ? (
+          <div className="mx-auto max-w-lg py-6 text-center animate-hero-2">
+            <button
+              type="button"
+              onClick={handleUnwrapGift}
+              className={`group relative mx-auto flex flex-col items-center justify-center w-64 h-64 sm:w-72 sm:h-72 rounded-[36px] bg-gradient-to-br from-indigo-900/80 via-slate-900 to-slate-950 border-2 border-amber-400/50 shadow-[0_25px_70px_rgba(251,191,36,0.28)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer ${
+                bursting ? 'scale-125 opacity-0' : ''
+              }`}
+            >
+              {/* Burst Glow Ring */}
+              <div className="pointer-events-none absolute -inset-3 rounded-[42px] bg-gradient-to-r from-amber-400/30 via-pink-500/30 to-emerald-400/30 blur-xl group-hover:blur-2xl transition-all" />
+
+              {/* 3D Gift Lid + Ribbon */}
+              <div className="relative z-10 flex flex-col items-center">
+                <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 p-1 shadow-[0_14px_30px_rgba(251,191,36,0.45)] group-hover:-rotate-3 transition-transform">
+                  {/* Vertical Ribbon */}
+                  <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-5 bg-rose-500 shadow-xs" />
+                  {/* Horizontal Ribbon */}
+                  <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-5 bg-rose-500 shadow-xs" />
+                  {/* Center Gift Icon */}
+                  <div className="relative z-10 w-full h-full flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full bg-slate-950/90 border-2 border-amber-200 flex items-center justify-center shadow-lg">
+                      <Gift className="w-6 h-6 text-amber-300 animate-bounce" />
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  style={{ fontFamily: "'Permanent Marker', cursive" }}
+                  className="mt-5 text-lg sm:text-xl text-amber-300 tracking-wide"
+                >
+                  TAP TO UNWRAP GIFT!
+                </div>
+                <span className="mt-1 text-xs text-slate-300">
+                  Elite Coders Year-End Surprise Inside
+                </span>
+              </div>
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Winner Reveal Banner */}
+            <div className="animate-modal mx-auto max-w-2xl mb-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 p-[2px] shadow-[0_0_35px_rgba(251,191,36,0.35)]">
+              <div className="rounded-[14px] bg-slate-950/95 px-5 py-4 text-center">
+                <div
+                  style={{ fontFamily: "'Permanent Marker', cursive" }}
+                  className="text-xl sm:text-2xl text-amber-300 tracking-wide"
+                >
+                  🎉 BOOM! YOU WON A $15 .XYZ DOMAIN FROM ELITE CODERS! 🎉
+                </div>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                  Complete the mandatory form below with{' '}
+                  <strong className="text-white">new credentials</strong> to
+                  claim your free 1-year domain!
+                </p>
+              </div>
+            </div>
+
+            {/* 3D Prize-Drop ATM Stage */}
+            <div
+              className="animate-modal relative mx-auto max-w-2xl py-4 cursor-grab active:cursor-grabbing"
+              style={{ perspective: '1400px' }}
+              onPointerDown={handlePointerDown}
+            >
           {/* Floating 3D Golden Prize Coin */}
           <div
             className="hidden md:flex absolute -right-12 top-12 z-20 w-24 h-24 rounded-full bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-500 p-1 shadow-[0_20px_50px_rgba(251,191,36,0.5)] animate-bounce"
@@ -487,6 +557,8 @@ export default function GiveawayPage({ onNavigateHome }) {
             </div>
           </div>
         </div>
+          </>
+        )}
       </main>
     </div>
   )
