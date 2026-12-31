@@ -70,9 +70,33 @@ export default function GiveawayPage({ onNavigateHome }) {
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
-      {/* Festive Giveaway Stage Glow + Floating Confetti */}
+      {/* Festive Giveaway Stage Glow + Spray Splatter + Floating Confetti */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-gradient-to-r from-amber-500/20 via-pink-500/15 to-emerald-500/20 blur-[120px]" />
+        {/* Spray-paint street art background blobs */}
+        <div className="absolute top-28 -left-20 w-72 h-72 rounded-full bg-pink-500/15 blur-[90px]" />
+        <div className="absolute top-40 -right-16 w-72 h-72 rounded-full bg-cyan-400/15 blur-[90px]" />
+
+        {/* Subtle Graffiti Tag Watermarks */}
+        <div
+          style={{ fontFamily: "'Permanent Marker', cursive" }}
+          className="hidden lg:block absolute top-24 left-6 -rotate-12 text-5xl text-pink-500/10 tracking-wider"
+        >
+          2026 OUT!
+        </div>
+        <div
+          style={{ fontFamily: "'Permanent Marker', cursive" }}
+          className="hidden lg:block absolute top-32 right-8 rotate-12 text-5xl text-amber-400/10 tracking-wider"
+        >
+          HELLO 2027
+        </div>
+        <div
+          style={{ fontFamily: "'Permanent Marker', cursive" }}
+          className="hidden lg:block absolute bottom-16 left-10 rotate-6 text-4xl text-emerald-400/10"
+        >
+          FREE .XYZ
+        </div>
+
         {CONFETTI_PIECES.map((c, idx) => (
           <span
             key={idx}
@@ -118,27 +142,50 @@ export default function GiveawayPage({ onNavigateHome }) {
       </header>
 
       <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
-        {/* High-Energy Giveaway Hero */}
-        <div className="text-center max-w-3xl mx-auto mb-8 animate-hero-1">
+        {/* High-Energy Year-End Graffiti Giveaway Hero */}
+        <div className="relative text-center max-w-3xl mx-auto mb-10 animate-hero-1">
+          {/* Slanted Graffiti Stickers */}
+          <span
+            style={{ fontFamily: "'Permanent Marker', cursive" }}
+            className="hidden sm:inline-block absolute -left-2 top-2 -rotate-12 px-3 py-1 rounded-lg bg-pink-500 text-white text-xs tracking-wide shadow-[4px_4px_0_#0f172a] border-2 border-slate-950"
+          >
+            BYE 2026!
+          </span>
+          <span
+            style={{ fontFamily: "'Permanent Marker', cursive" }}
+            className="hidden sm:inline-block absolute -right-2 top-4 rotate-12 px-3 py-1 rounded-lg bg-cyan-400 text-slate-950 text-xs tracking-wide shadow-[4px_4px_0_#0f172a] border-2 border-slate-950"
+          >
+            2027 DROP!
+          </span>
+
           <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-emerald-500/20 border border-amber-300/40 px-4 py-1.5 text-xs sm:text-sm font-bold text-amber-200 mb-4 shadow-sm">
             <PartyPopper className="w-4 h-4 text-amber-300" />
-            ELITE CODERS YEAR-END GIVEAWAY • THANKS FOR YOUR SUPPORT!
+            ELITE CODERS YEAR-END BASH • THANKS FOR YOUR SUPPORT!
           </div>
 
-          <h1 className="font-editorial text-4xl sm:text-6xl text-white leading-[1.03]">
-            Win a{' '}
-            <span className="italic bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 bg-clip-text text-transparent">
-              FREE $15 .xyz
-            </span>{' '}
-            Domain!
+          <h1 className="font-editorial text-4xl sm:text-6xl text-white leading-[1.05]">
+            Year-End{' '}
+            <span
+              style={{ fontFamily: "'Permanent Marker', cursive" }}
+              className="inline-block -rotate-2 px-2 bg-gradient-to-r from-amber-300 via-pink-400 to-emerald-300 bg-clip-text text-transparent drop-shadow-[0_4px_12px_rgba(251,191,36,0.35)]"
+            >
+              MEGA GIVEAWAY
+            </span>
           </h1>
+          <div
+            style={{ fontFamily: "'Permanent Marker', cursive" }}
+            className="mt-2 text-xl sm:text-2xl text-emerald-300 tracking-wide rotate-1"
+          >
+            ★ FREE $15 .XYZ DOMAINS ★
+          </div>
 
           <p className="mt-3 text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
-            As a thank-you from <strong>Elite Coders</strong>, we’re dropping{' '}
+            Closing out <strong>2026</strong> with a bang! <strong>Elite Coders</strong>{' '}
+            is dropping{' '}
             <strong className="text-amber-300">
               1-Year FREE .xyz Domain Coupons
             </strong>{' '}
-            for the first 350–400 people. Claim yours before tonight!
+            for the first 350–400 people. Claim yours before midnight!
           </p>
 
           {/* Prize & Urgency Strip */}
@@ -147,9 +194,13 @@ export default function GiveawayPage({ onNavigateHome }) {
               <Trophy className="w-3.5 h-3.5" />
               $15.00 → $0.00 FREE (1 Year)
             </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-pink-500/15 border border-pink-400/40 px-3.5 py-1.5 text-xs font-bold text-pink-200">
+              <Sparkles className="w-3.5 h-3.5" />
+              2026 → 2027 Year-End Special
+            </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 px-3.5 py-1.5 text-xs font-bold text-amber-200">
               <Clock className="w-3.5 h-3.5" />
-              Code Mailed in 2 Hours • Redeem Today
+              Mailed in 2 Hours • Redeem Today
             </span>
           </div>
         </div>
@@ -229,6 +280,16 @@ export default function GiveawayPage({ onNavigateHome }) {
               className="relative rounded-[32px] bg-gradient-to-b from-indigo-900/90 via-slate-800 to-slate-900 p-4 sm:p-6 border-2 border-amber-400/50 shadow-[0_30px_70px_rgba(0,0,0,0.7),0_0_40px_rgba(251,191,36,0.18)]"
               style={{ transformStyle: 'preserve-3d' }}
             >
+              {/* Street-Art Sticker Slapped on ATM Corner */}
+              <div
+                style={{
+                  fontFamily: "'Permanent Marker', cursive",
+                  transform: 'translateZ(34px) rotate(-8deg)',
+                }}
+                className="hidden sm:block absolute -left-5 -top-4 z-30 px-3 py-1 rounded-lg bg-amber-300 text-slate-950 text-xs border-2 border-slate-950 shadow-[4px_4px_0_#ec4899]"
+              >
+                100% FREE!
+              </div>
               {/* Protruding Arcade Giveaway Marquee */}
               <div
                 className="rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 p-[2px] mb-5 shadow-[0_12px_28px_rgba(251,191,36,0.3)]"
