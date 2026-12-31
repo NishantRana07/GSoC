@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -6,16 +6,14 @@ import {
   ExternalLink,
   Gift,
   Mail,
-  Printer,
   RotateCcw,
+  ShieldAlert,
   Sparkles,
 } from 'lucide-react'
 
 const GOOGLE_FORM_URL = 'https://forms.gle/shTpoELrz55SzZGx6'
 
 export default function GiveawayPage({ onNavigateHome }) {
-  const [formOpened, setFormOpened] = useState(false)
-  const [returnedFromForm, setReturnedFromForm] = useState(false)
   const [receiptPrinted, setReceiptPrinted] = useState(false)
   const [ticketId, setTicketId] = useState('')
 
@@ -24,25 +22,11 @@ export default function GiveawayPage({ onNavigateHome }) {
   const [isDragging, setIsDragging] = useState(false)
   const dragStart = useRef({ x: 0, y: 0, rx: 4, ry: -8 })
 
-  // Detect when user switches back to this tab after opening the Google Form
-  useEffect(() => {
-    if (!formOpened || receiptPrinted) return
-    const handleFocus = () => {
-      setReturnedFromForm(true)
-    }
-    window.addEventListener('focus', handleFocus)
-    return () => window.removeEventListener('focus', handleFocus)
-  }, [formOpened, receiptPrinted])
-
-  const handleOpenForm = () => {
-    setFormOpened(true)
-    window.open(GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer')
-  }
-
-  const handlePrintReceipt = () => {
+  const handleClaimAndPrint = () => {
     const code = `EC-XYZ-${Math.floor(1000 + Math.random() * 9000)}`
     setTicketId(code)
     setReceiptPrinted(true)
+    window.open(GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer')
   }
 
   const handlePointerDown = (e) => {
@@ -251,20 +235,20 @@ export default function GiveawayPage({ onNavigateHome }) {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                           <div className="font-mono text-[10px] font-bold text-indigo-400 mb-1">
-                            01 • OPEN FORM
+                            01 • FILL FORM
                           </div>
                           <p className="text-xs text-slate-300">
-                            Click <strong>Fill Form</strong> below &amp; complete
-                            the steps inside.
+                            Filling the form is <strong>mandatory</strong> with{' '}
+                            <strong>new credentials</strong>.
                           </p>
                         </div>
                         <div className="rounded-xl bg-white/5 border border-white/10 p-3">
                           <div className="font-mono text-[10px] font-bold text-emerald-400 mb-1">
-                            02 • COME BACK
+                            02 • INSTANT RECEIPT
                           </div>
                           <p className="text-xs text-slate-300">
-                            Return to this ATM &amp; tap{' '}
-                            <strong>Get Receipt</strong>.
+                            Your ATM receipt prints{' '}
+                            <strong>instantly</strong> below when you open the form.
                           </p>
                         </div>
                         <div className="rounded-xl bg-white/5 border border-white/10 p-3">
@@ -278,33 +262,25 @@ export default function GiveawayPage({ onNavigateHome }) {
                         </div>
                       </div>
 
-                      {/* 3D Extruded Action Buttons */}
-                      <div className="space-y-3.5" style={{ transform: 'translateZ(20px)' }}>
+                      {/* Mandatory New Credentials Notice */}
+                      <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 px-3.5 py-2.5 text-xs text-amber-200">
+                        <ShieldAlert className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                        <span>
+                          <strong>Mandatory:</strong> Complete the Google Form
+                          using <strong>new credentials</strong>. Duplicate or
+                          incomplete entries will not receive a coupon.
+                        </span>
+                      </div>
+
+                      {/* 3D Extruded Action Button */}
+                      <div style={{ transform: 'translateZ(20px)' }}>
                         <button
                           type="button"
-                          onClick={handleOpenForm}
+                          onClick={handleClaimAndPrint}
                           className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:translate-y-1 text-white font-bold text-sm sm:text-base py-3.5 shadow-[0_7px_0_#3730a3,0_14px_28px_rgba(99,102,241,0.4)] active:shadow-[0_2px_0_#3730a3] transition-all cursor-pointer"
                         >
-                          Fill Claim Form
+                          Fill Mandatory Form &amp; Print Receipt
                           <ExternalLink className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handlePrintReceipt}
-                          disabled={!formOpened}
-                          className={`w-full inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm py-3.5 transition-all ${
-                            formOpened
-                              ? 'bg-emerald-500 hover:bg-emerald-400 active:translate-y-1 text-slate-950 shadow-[0_7px_0_#047857,0_12px_24px_rgba(16,185,129,0.35)] active:shadow-[0_2px_0_#047857] cursor-pointer'
-                              : 'bg-slate-800/80 text-slate-500 border border-slate-700/60 cursor-not-allowed'
-                          }`}
-                        >
-                          <Printer className="w-4 h-4" />
-                          {returnedFromForm
-                            ? 'Welcome Back! Print My Receipt'
-                            : formOpened
-                            ? "I've Filled the Form — Print Receipt"
-                            : 'Fill the Form Above First to Unlock Receipt'}
                         </button>
                       </div>
                     </div>
@@ -342,11 +318,7 @@ export default function GiveawayPage({ onNavigateHome }) {
                       ATM Status
                     </div>
                     <div className="font-mono text-xs font-bold text-emerald-400">
-                      {receiptPrinted
-                        ? 'RECEIPT ISSUED'
-                        : formOpened
-                        ? 'AWAITING RECEIPT'
-                        : 'READY FOR CLAIM'}
+                      {receiptPrinted ? 'RECEIPT ISSUED' : 'READY FOR CLAIM'}
                     </div>
                   </div>
                   <div className="w-16 h-2.5 rounded-full bg-black border border-slate-600 shadow-inner" />
@@ -380,6 +352,13 @@ export default function GiveawayPage({ onNavigateHome }) {
 
                     <div className="space-y-1.5 text-xs text-slate-700">
                       <div className="flex items-start gap-2">
+                        <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+                        <span>
+                          <strong>Mandatory:</strong> Make sure you submit the
+                          form with <strong>new credentials</strong>.
+                        </span>
+                      </div>
+                      <div className="flex items-start gap-2">
                         <Mail className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
                         <span>
                           Your domain coupon will be{' '}
@@ -398,7 +377,7 @@ export default function GiveawayPage({ onNavigateHome }) {
                   </div>
                 ) : (
                   <div className="text-center font-mono text-[11px] text-slate-500 tracking-wider uppercase">
-                    [ RECEIPT SLOT — FILL FORM &amp; CLICK PRINT RECEIPT ]
+                    [ RECEIPT SLOT — CLICK FILL FORM TO PRINT INSTANT RECEIPT ]
                   </div>
                 )}
               </div>
