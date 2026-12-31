@@ -1,123 +1,48 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   CheckCircle2,
   Clock,
   ExternalLink,
   Gift,
-  Globe,
-  Loader2,
+  Mail,
+  Printer,
   Sparkles,
-  Ticket,
-  AlertCircle,
 } from 'lucide-react'
 
-// Set VITE_GIVEAWAY_WEBHOOK_URL in your Vercel/Cloudflare env vars to your Google Apps Script Web App URL.
-const APPS_SCRIPT_URL = import.meta.env.VITE_GIVEAWAY_WEBHOOK_URL || ''
-
-const TASKS = [
-  {
-    id: 'star_repo',
-    title: 'Star the GSoC Haven GitHub Repo',
-    desc: 'Support the open-source project on GitHub.',
-    href: 'https://github.com/NishantRana07/GSoC',
-    cta: 'Star Repo',
-  },
-  {
-    id: 'join_whatsapp',
-    title: 'Join the Elite Coders WhatsApp Community',
-    desc: 'Updates & domain code release alerts drop here.',
-    href: 'https://chat.whatsapp.com/Jg7kZQ69BiJDJmTVKo8GSO',
-    cta: 'Join Group',
-  },
-  {
-    id: 'check_ecwoc',
-    title: 'Explore ECWoC (Winter of Code)',
-    desc: 'Check out beginner open-source mentorship.',
-    href: 'https://winterofcode.xyz',
-    cta: 'Visit Site',
-  },
-]
+const GOOGLE_FORM_URL = 'https://forms.gle/shTpoELrz55SzZGx6'
 
 export default function GiveawayPage({ onNavigateHome }) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [whatsapp, setWhatsapp] = useState('')
-  const [github, setGithub] = useState('')
-  const [desiredDomain, setDesiredDomain] = useState('')
-  const [completedTasks, setCompletedTasks] = useState({
-    star_repo: false,
-    join_whatsapp: false,
-    check_ecwoc: false,
-  })
-  const [submitting, setSubmitting] = useState(false)
-  const [dispensed, setDispensed] = useState(false)
+  const [formOpened, setFormOpened] = useState(false)
+  const [returnedFromForm, setReturnedFromForm] = useState(false)
+  const [receiptPrinted, setReceiptPrinted] = useState(false)
   const [ticketId, setTicketId] = useState('')
-  const [error, setError] = useState('')
 
-  const allTasksDone = Object.values(completedTasks).every(Boolean)
+  // Detect when user switches back to this tab after opening the Google Form
+  useEffect(() => {
+    if (!formOpened || receiptPrinted) return
+    const handleFocus = () => {
+      setReturnedFromForm(true)
+    }
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+  }, [formOpened, receiptPrinted])
 
-  const toggleTask = (id) => {
-    setCompletedTasks((prev) => ({ ...prev, [id]: !prev[id] }))
+  const handleOpenForm = () => {
+    setFormOpened(true)
+    window.open(GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer')
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-
-    if (!allTasksDone) {
-      setError('Please complete and check off all 3 quick tasks first.')
-      return
-    }
-
-    const cleanDomain = desiredDomain
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, '')
-      .replace(/\.xyz$/, '')
-
-    if (!cleanDomain) {
-      setError('Please enter your desired .xyz domain name.')
-      return
-    }
-
-    setSubmitting(true)
-    const generatedTicket = `EC-XYZ-${Math.floor(1000 + Math.random() * 9000)}`
-
-    const payload = {
-      ticketId: generatedTicket,
-      name: name.trim(),
-      email: email.trim(),
-      whatsapp: whatsapp.trim(),
-      github: github.trim(),
-      desiredDomain: `${cleanDomain}.xyz`,
-      tasksCompleted: 'All 3 verified',
-      submittedAt: new Date().toISOString(),
-    }
-
-    try {
-      if (APPS_SCRIPT_URL) {
-        // Google Apps Script Web Apps accept FormData / URLSearchParams cleanly with no-cors
-        const formBody = new URLSearchParams(payload)
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          body: formBody,
-        })
-      }
-      setTicketId(generatedTicket)
-      setDispensed(true)
-    } catch {
-      setError('Network error submitting claim. Please try again.')
-    } finally {
-      setSubmitting(false)
-    }
+  const handlePrintReceipt = () => {
+    const code = `EC-XYZ-${Math.floor(1000 + Math.random() * 9000)}`
+    setTicketId(code)
+    setReceiptPrinted(true)
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 text-slate-900">
+    <div className="min-h-screen bg-gradient-to-b from-slate-100 via-white to-indigo-50/50 text-slate-900">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-100">
+      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <button
             type="button"
@@ -136,7 +61,7 @@ export default function GiveawayPage({ onNavigateHome }) {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14">
-        {/* Hero Header */}
+        {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 animate-hero-1">
           <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-indigo-200/80 px-4 py-1.5 text-xs font-bold text-indigo-800 mb-4">
             <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
@@ -144,250 +69,212 @@ export default function GiveawayPage({ onNavigateHome }) {
           </div>
 
           <h1 className="font-editorial text-4xl sm:text-6xl text-slate-900 leading-[1.05]">
-            Claim Your Free <span className="italic text-indigo-700">.xyz</span>{' '}
-            Domain
+            Free <span className="italic text-indigo-700">.xyz</span> Domain
+            ATM
           </h1>
           <p className="mt-3 text-sm sm:text-base text-slate-600">
-            Free <strong>1-year .xyz domain coupon</strong> for the{' '}
-            <strong>first 350–400 people</strong>. Complete the 3 steps on the
-            machine below—your code arrives within <strong>2 hours</strong> to
-            redeem today itself!
+            We’re giving away a <strong>$15 .xyz domain FREE for 1 year</strong>{' '}
+            to the <strong>first 350–400 people</strong>. Fill the form on the
+            ATM below and collect your receipt!
           </p>
         </div>
 
-        {/* 2D ATM / Vending Machine Frame */}
-        <div className="relative mx-auto max-w-3xl rounded-[36px] bg-[#1a1f24] p-4 sm:p-6 shadow-[0_28px_70px_rgba(15,23,42,0.22)] border-4 border-slate-800 animate-hero-2">
-          {/* Machine Top Marquee */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900/90 border border-slate-700/80 px-4 sm:px-5 py-3 mb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_#34d399]" />
-              <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-white uppercase">
-                ELITE CODERS • .XYZ DISPENSER
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                1 YR FREE
-              </span>
-              <span className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                LIMIT: 400
-              </span>
-            </div>
-          </div>
-
-          {/* Machine Inner Digital Screen */}
-          <div className="rounded-3xl bg-slate-950 border-2 border-slate-800 p-4 sm:p-7 text-slate-100">
-            {/* Step-by-Step ATM Display Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
-              <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5">
-                <div className="font-mono text-[11px] font-bold text-indigo-400 mb-1">
-                  STEP 01 • TASKS
-                </div>
-                <div className="text-xs text-slate-300 leading-relaxed">
-                  Complete the 3 quick community tasks below &amp; tick them off.
-                </div>
+        {/* 3D Perspective ATM Wrapper */}
+        <div
+          className="mx-auto max-w-2xl animate-hero-2"
+          style={{ perspective: '1200px' }}
+        >
+          {/* 3D ATM Outer Cabinet */}
+          <div
+            className="relative rounded-[34px] bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 p-4 sm:p-6 border-t-2 border-l-2 border-slate-500/60 shadow-[0_32px_65px_-12px_rgba(15,23,42,0.5),inset_0_-8px_20px_rgba(0,0,0,0.65)] transition-transform duration-500 hover:rotate-x-1"
+            style={{ transformStyle: 'preserve-3d' }}
+          >
+            {/* 3D Top Bevel / Marquee */}
+            <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border border-slate-600/60 px-4 sm:px-5 py-3 mb-5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.7)] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399]" />
+                <span className="font-mono text-xs sm:text-sm font-bold tracking-wider text-white">
+                  ELITE CODERS • ATM-2026
+                </span>
               </div>
-              <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5">
-                <div className="font-mono text-[11px] font-bold text-emerald-400 mb-1">
-                  STEP 02 • CLAIM
-                </div>
-                <div className="text-xs text-slate-300 leading-relaxed">
-                  Enter your details &amp; desired <code className="text-emerald-300">.xyz</code> domain.
-                </div>
-              </div>
-              <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5">
-                <div className="font-mono text-[11px] font-bold text-amber-400 mb-1">
-                  STEP 03 • REDEEM
-                </div>
-                <div className="text-xs text-slate-300 leading-relaxed">
-                  Get your coupon code within <strong>2 hours</strong> &amp; redeem today!
-                </div>
-              </div>
+              <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                1 YEAR FREE .XYZ ($15 VALUE)
+              </span>
             </div>
 
-            {dispensed ? (
-              /* Dispensed Confirmation Screen */
-              <div className="py-6 text-center space-y-4">
-                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 mx-auto">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <h2 className="font-editorial text-3xl sm:text-4xl text-white">
-                  Claim Request Logged!
-                </h2>
-                <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                  Your request for{' '}
-                  <strong className="text-emerald-300">
-                    {desiredDomain.trim().replace(/\.xyz$/i, '')}.xyz
-                  </strong>{' '}
-                  is in the release queue. You will receive your free 1-year{' '}
-                  <strong>.xyz</strong> domain code within{' '}
-                  <strong className="text-amber-300">2 hours</strong>—please{' '}
-                  <strong>redeem it today itself</strong>!
-                </p>
-              </div>
-            ) : (
-              /* Claim Form inside ATM Screen */
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Task Checklist */}
-                <div>
-                  <div className="font-mono text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                    1. Complete &amp; Check All 3 Tasks
+            {/* 3D Recessed Screen Bezel */}
+            <div className="rounded-3xl bg-slate-950 p-2 shadow-[inset_0_6px_18px_rgba(0,0,0,0.9)] border border-slate-700/70">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1324] via-[#0f172a] to-[#090d16] p-5 sm:p-7 text-slate-100 border border-indigo-500/20">
+                {/* Subtle CRT / Glass Reflection */}
+                <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-indigo-500/10 blur-2xl" />
+
+                {receiptPrinted ? (
+                  <div className="text-center py-4 space-y-3">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+                      <CheckCircle2 className="w-6 h-6" />
+                    </div>
+                    <h2 className="font-editorial text-3xl text-white">
+                      Receipt Dispensed Below!
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+                      Thanks for submitting the form! Our team will verify your
+                      entry and{' '}
+                      <strong className="text-emerald-300">
+                        mail your .xyz domain code within 2 hours
+                      </strong>
+                      . Make sure to redeem it today itself!
+                    </p>
                   </div>
-                  <div className="space-y-2.5">
-                    {TASKS.map((task) => {
-                      const checked = completedTasks[task.id]
-                      return (
-                        <div
-                          key={task.id}
-                          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
-                            checked
-                              ? 'bg-emerald-950/35 border-emerald-500/40'
-                              : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
-                          }`}
-                        >
-                          <label className="flex items-start gap-3 cursor-pointer flex-1">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleTask(task.id)}
-                              className="mt-1 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0"
-                            />
-                            <div>
-                              <div className="text-sm font-semibold text-white">
-                                {task.title}
-                              </div>
-                              <div className="text-xs text-slate-400">
-                                {task.desc}
-                              </div>
-                            </div>
-                          </label>
-
-                          <a
-                            href={task.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition shrink-0 self-start sm:self-center"
-                          >
-                            {task.cta}
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
+                ) : (
+                  <div className="space-y-6">
+                    {/* 3 Simple Steps on Screen */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="rounded-xl bg-white/5 border border-white/10 p-3">
+                        <div className="font-mono text-[10px] font-bold text-indigo-400 mb-1">
+                          01 • OPEN FORM
                         </div>
-                      )
-                    })}
-                  </div>
-                </div>
+                        <p className="text-xs text-slate-300">
+                          Click <strong>Fill Form</strong> below &amp; complete the
+                          steps inside.
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-white/5 border border-white/10 p-3">
+                        <div className="font-mono text-[10px] font-bold text-emerald-400 mb-1">
+                          02 • COME BACK
+                        </div>
+                        <p className="text-xs text-slate-300">
+                          Return to this ATM &amp; tap{' '}
+                          <strong>Get Receipt</strong>.
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-white/5 border border-white/10 p-3">
+                        <div className="font-mono text-[10px] font-bold text-amber-400 mb-1">
+                          03 • CHECK MAIL
+                        </div>
+                        <p className="text-xs text-slate-300">
+                          Domain code mailed within <strong>2 hours</strong>{' '}
+                          after checking!
+                        </p>
+                      </div>
+                    </div>
 
-                {/* User Details */}
-                <div>
-                  <div className="font-mono text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                    2. Enter Your Claim Details
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Full Name"
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Email (for coupon delivery)"
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <input
-                      type="tel"
-                      required
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
-                      placeholder="WhatsApp Number (with country code)"
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <input
-                      type="text"
-                      required
-                      value={github}
-                      onChange={(e) => setGithub(e.target.value)}
-                      placeholder="GitHub Username (e.g. NishantRana07)"
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
+                    {/* Action Buttons */}
+                    <div className="space-y-3">
+                      <button
+                        type="button"
+                        onClick={handleOpenForm}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:translate-y-0.5 text-white font-bold text-sm sm:text-base py-3.5 shadow-[0_6px_0_#3730a3,0_12px_24px_rgba(99,102,241,0.35)] transition-all cursor-pointer"
+                      >
+                        Fill Claim Form
+                        <ExternalLink className="w-4 h-4" />
+                      </button>
 
-                  {/* Desired Domain */}
-                  <div className="mt-3.5 relative">
-                    <Globe className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      value={desiredDomain}
-                      onChange={(e) => setDesiredDomain(e.target.value)}
-                      placeholder="Desired domain name (e.g. yourname)"
-                      className="w-full rounded-xl bg-slate-900 border border-slate-700/80 pl-11 pr-16 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs font-bold text-emerald-400">
-                      .xyz
-                    </span>
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="flex items-center gap-2 rounded-xl bg-rose-950/50 border border-rose-500/40 px-4 py-2.5 text-xs text-rose-200">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-                    {error}
+                      <button
+                        type="button"
+                        onClick={handlePrintReceipt}
+                        disabled={!formOpened}
+                        className={`w-full inline-flex items-center justify-center gap-2 rounded-xl font-bold text-sm py-3.5 transition-all ${
+                          formOpened
+                            ? 'bg-emerald-500 hover:bg-emerald-400 active:translate-y-0.5 text-slate-950 shadow-[0_6px_0_#047857,0_10px_20px_rgba(16,185,129,0.3)] cursor-pointer'
+                            : 'bg-slate-800/80 text-slate-500 border border-slate-700/60 cursor-not-allowed'
+                        }`}
+                      >
+                        <Printer className="w-4 h-4" />
+                        {returnedFromForm
+                          ? 'Welcome Back! Print My Receipt'
+                          : formOpened
+                          ? "I've Filled the Form — Print Receipt"
+                          : 'Fill the Form Above First to Unlock Receipt'}
+                      </button>
+                    </div>
                   </div>
                 )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base py-3.5 shadow-[0_0_24px_rgba(16,185,129,0.35)] transition-all cursor-pointer disabled:opacity-60"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      DISPENSING CLAIM TICKET...
-                    </>
-                  ) : (
-                    <>
-                      <Ticket className="w-4 h-4" />
-                      DISPENSE MY .XYZ DOMAIN CLAIM
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
-          </div>
-
-          {/* Bottom 2D Vending / ATM Dispenser Slot */}
-          <div className="mt-5 rounded-2xl bg-slate-900 border-2 border-slate-800 p-4">
-            <div className="mx-auto max-w-md h-3 rounded-full bg-black border border-slate-700 shadow-inner mb-3" />
-
-            {dispensed ? (
-              <div className="animate-modal mx-auto max-w-md rounded-2xl bg-amber-50 border-2 border-dashed border-amber-400 p-4 text-slate-900 shadow-lg">
-                <div className="flex items-center justify-between text-xs font-mono font-bold text-amber-800 mb-1">
-                  <span>ELITE CODERS • CLAIM TICKET</span>
-                  <span>{ticketId}</span>
-                </div>
-                <div className="text-sm font-bold text-slate-900">
-                  Free 1-Year .xyz Domain Coupon Queued
-                </div>
-                <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-700">
-                  <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                  <span>
-                    Code will be released within <strong>2 hours</strong>. Redeem
-                    today itself!
-                  </span>
-                </div>
               </div>
-            ) : (
-              <div className="text-center font-mono text-[11px] text-slate-500 tracking-wider uppercase">
-                [ DISPENSER SLOT — COMPLETE FORM TO RECEIVE CLAIM TICKET ]
+            </div>
+
+            {/* 3D Decorative Keypad & Card Reader Bar */}
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              {/* Mini 3D Keypad */}
+              <div className="hidden sm:grid grid-cols-4 gap-1.5 rounded-2xl bg-slate-900/90 p-3 border border-slate-700/60 shadow-[inset_0_3px_8px_rgba(0,0,0,0.8)]">
+                {['1', '2', '3', 'CLR', '4', '5', '6', 'ENT', '7', '8', '9', '0'].map(
+                  (key) => (
+                    <div
+                      key={key}
+                      className={`h-7 rounded-md flex items-center justify-center font-mono text-[10px] font-bold shadow-[0_2px_0_#0f172a] ${
+                        key === 'ENT'
+                          ? 'bg-emerald-600/80 text-white'
+                          : key === 'CLR'
+                          ? 'bg-rose-600/70 text-white'
+                          : 'bg-slate-700 text-slate-200'
+                      }`}
+                    >
+                      {key}
+                    </div>
+                  )
+                )}
               </div>
-            )}
+
+              {/* Card Slot / Status */}
+              <div className="rounded-2xl bg-slate-900/90 p-3.5 border border-slate-700/60 shadow-[inset_0_3px_8px_rgba(0,0,0,0.8)] flex items-center justify-between">
+                <div>
+                  <div className="font-mono text-[10px] text-slate-400 uppercase">
+                    Status
+                  </div>
+                  <div className="font-mono text-xs font-bold text-emerald-400">
+                    {receiptPrinted
+                      ? 'RECEIPT ISSUED'
+                      : formOpened
+                      ? 'AWAITING RECEIPT'
+                      : 'READY FOR CLAIM'}
+                  </div>
+                </div>
+                <div className="w-16 h-2.5 rounded-full bg-black border border-slate-600 shadow-inner" />
+              </div>
+            </div>
+
+            {/* 3D Receipt Dispenser Slot */}
+            <div className="mt-5 rounded-2xl bg-slate-950 border-2 border-slate-700/80 p-4 shadow-[inset_0_4px_12px_rgba(0,0,0,0.9)]">
+              <div className="mx-auto max-w-sm h-3 rounded-full bg-black border border-slate-700 shadow-inner mb-3" />
+
+              {receiptPrinted ? (
+                <div className="animate-modal mx-auto max-w-sm rounded-xl bg-[#fffdf7] border-2 border-dashed border-slate-300 p-5 text-slate-900 shadow-[0_14px_30px_rgba(0,0,0,0.35)]">
+                  <div className="flex items-center justify-between border-b border-dashed border-slate-300 pb-2.5 mb-3">
+                    <span className="font-mono text-[11px] font-bold text-slate-700">
+                      ELITE CODERS RECEIPT
+                    </span>
+                    <span className="font-mono text-[11px] font-bold text-indigo-700">
+                      #{ticketId}
+                    </span>
+                  </div>
+
+                  <div className="text-sm font-bold text-slate-900 mb-1.5">
+                    Free 1-Year .xyz Domain ($15 Value)
+                  </div>
+
+                  <div className="space-y-1.5 text-xs text-slate-700">
+                    <div className="flex items-start gap-2">
+                      <Mail className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                      <span>
+                        Your domain coupon will be{' '}
+                        <strong>mailed within 2 hours</strong> after checking your
+                        form submission.
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      <span>
+                        Limited to the <strong>first 350–400 claims</strong>.
+                        Please redeem today itself!
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center font-mono text-[11px] text-slate-500 tracking-wider uppercase">
+                  [ RECEIPT SLOT — FILL FORM &amp; CLICK PRINT RECEIPT ]
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
